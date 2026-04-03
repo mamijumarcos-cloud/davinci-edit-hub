@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DaVinci Edit Hub</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --bg:#111111;--c1:#1a1a1a;--c2:#242424;--c3:#2c2c2c;
+    --bd:#3a3a3a;--tx:#e0e0e0;--mu:#888;
+    --ac:#4d8fdb;--rd:#e05050;--gn:#4daa6e;--or:#e09040;
+  }
+  body{background:var(--bg);color:var(--tx);font-family:'Segoe UI',system-ui,sans-serif;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(17,17,17,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 40px;height:56px}
+  .nav-logo{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}
+  .nav-logo span:first-child{color:var(--ac)}
+  .nav-logo small{color:var(--mu);font-size:11px;font-weight:400;margin-left:4px}
+  .nav-links{display:flex;gap:28px}
+  .nav-links a{color:var(--mu);font-size:13px;transition:color .2s}
+  .nav-links a:hover{color:var(--tx)}
+  .nav-btn{background:var(--ac);color:#fff;padding:8px 18px;border-radius:6px;font-size:13px;font-weight:600;transition:background .2s}
+  .nav-btn:hover{background:#6aaae8}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:100px 20px 60px;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 50% at 50% 30%,rgba(77,143,219,.12),transparent)}
+  .hero-badge{display:inline-block;background:rgba(77,143,219,.12);border:1px solid rgba(77,143,219,.3);color:var(--ac);font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:24px;letter-spacing:.5px}
+  .hero h1{font-size:clamp(36px,6vw,72px);font-weight:800;line-height:1.1;margin-bottom:20px}
+  .hero h1 span{color:var(--ac)}
+  .hero p{font-size:18px;color:var(--mu);max-width:560px;margin:0 auto 40px;line-height:1.6}
+  .hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  .btn-primary{background:var(--ac);color:#fff;padding:14px 32px;border-radius:8px;font-size:15px;font-weight:700;transition:all .2s;display:inline-flex;align-items:center;gap:8px}
+  .btn-primary:hover{background:#6aaae8;transform:translateY(-1px)}
+  .btn-secondary{background:transparent;border:1px solid var(--bd);color:var(--tx);padding:14px 32px;border-radius:8px;font-size:15px;font-weight:600;transition:all .2s}
+  .btn-secondary:hover{border-color:var(--ac);color:var(--ac)}
+
+  /* MOCKUP */
+  .mockup-wrap{margin:60px auto 0;max-width:900px;padding:0 20px}
+  .mockup{background:var(--c1);border:1px solid var(--bd);border-radius:12px;overflow:hidden;box-shadow:0 32px 80px rgba(0,0,0,.6)}
+  .mockup-bar{background:#111;height:36px;display:flex;align-items:center;padding:0 14px;gap:6px;border-bottom:1px solid var(--bd)}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .dot.r{background:#e05050}.dot.y{background:#e09040}.dot.g{background:#4daa6e}
+  .mockup-title{flex:1;text-align:center;font-size:11px;color:var(--mu)}
+  .mockup-body{display:flex;height:320px}
+  .mockup-side{width:160px;background:var(--c2);border-right:1px solid var(--bd);padding:12px 0}
+  .mock-label{font-size:9px;font-weight:700;color:var(--mu);padding:8px 14px 4px;letter-spacing:.8px}
+  .mock-item{padding:7px 14px;font-size:11px;color:var(--mu);display:flex;justify-content:space-between}
+  .mock-item.active{background:var(--c3);color:var(--tx);font-weight:600}
+  .mock-item span{color:var(--ac);font-size:10px}
+  .mockup-main{flex:1;padding:14px;overflow:hidden}
+  .mock-search{background:var(--c2);border:1px solid var(--bd);border-radius:6px;padding:8px 12px;font-size:11px;color:var(--mu);margin-bottom:12px}
+  .mock-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .mock-card{background:var(--c2);border:1px solid var(--bd);border-radius:6px;padding:10px}
+  .mock-cat{font-size:8px;font-weight:700;margin-bottom:4px}
+  .mock-name{font-size:11px;font-weight:700;color:var(--tx);margin-bottom:3px}
+  .mock-desc{font-size:9px;color:var(--mu)}
+
+  /* FEATURES */
+  section{padding:80px 20px;max-width:1100px;margin:0 auto}
+  .section-label{font-size:11px;font-weight:700;color:var(--ac);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px}
+  .section-title{font-size:clamp(24px,4vw,40px);font-weight:800;margin-bottom:16px}
+  .section-sub{font-size:16px;color:var(--mu);max-width:500px;line-height:1.6}
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-top:48px}
+  .feat{background:var(--c1);border:1px solid var(--bd);border-radius:10px;padding:24px}
+  .feat-icon{font-size:28px;margin-bottom:14px}
+  .feat h3{font-size:16px;font-weight:700;margin-bottom:8px}
+  .feat p{font-size:13px;color:var(--mu);line-height:1.6}
+  .feat-tag{display:inline-block;margin-top:12px;font-size:11px;font-weight:600;color:var(--ac);background:rgba(77,143,219,.1);padding:3px 10px;border-radius:4px}
+
+  /* CONTENIDO */
+  .content-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:40px}
+  .content-card{background:var(--c1);border:1px solid var(--bd);border-radius:8px;padding:18px}
+  .content-card h4{font-size:13px;font-weight:700;margin-bottom:6px}
+  .content-card p{font-size:12px;color:var(--mu)}
+  .content-card .num{font-size:28px;font-weight:800;color:var(--ac);margin-bottom:6px}
+
+  /* INSTALL */
+  .install-section{background:var(--c1);border:1px solid var(--bd);border-radius:12px;padding:48px;margin-top:48px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px;margin-top:32px}
+  .step{display:flex;gap:14px;align-items:flex-start}
+  .step-num{width:32px;height:32px;border-radius:50%;background:var(--ac);color:#000;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .step-text h4{font-size:13px;font-weight:700;margin-bottom:3px}
+  .step-text p{font-size:12px;color:var(--mu)}
+  code{background:var(--c2);border:1px solid var(--bd);padding:2px 7px;border-radius:4px;font-family:'Courier New',monospace;font-size:11px;color:var(--ac)}
+
+  /* DOWNLOAD CTA */
+  .cta{text-align:center;padding:80px 20px;background:linear-gradient(180deg,var(--bg) 0%,rgba(77,143,219,.04) 100%)}
+  .cta h2{font-size:clamp(28px,4vw,48px);font-weight:800;margin-bottom:16px}
+  .cta p{font-size:16px;color:var(--mu);margin-bottom:36px}
+  .download-box{display:inline-flex;flex-direction:column;align-items:center;gap:10px}
+  .download-btn{background:var(--ac);color:#fff;padding:16px 40px;border-radius:8px;font-size:16px;font-weight:800;display:inline-flex;align-items:center;gap:10px;transition:all .2s;box-shadow:0 8px 24px rgba(77,143,219,.3)}
+  .download-btn:hover{background:#6aaae8;transform:translateY(-2px);box-shadow:0 12px 32px rgba(77,143,219,.4)}
+  .download-note{font-size:12px;color:var(--mu)}
+  .req{display:inline-flex;gap:20px;margin-top:20px;flex-wrap:wrap;justify-content:center}
+  .req-item{font-size:12px;color:var(--mu);display:flex;align-items:center;gap:5px}
+  .req-item::before{content:'✓';color:var(--gn);font-weight:700}
+
+  /* FOOTER */
+  footer{border-top:1px solid var(--bd);padding:32px 40px;display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:13px;flex-wrap:wrap;gap:12px}
+  footer span{color:var(--ac)}
+
+  @media(max-width:600px){
+    nav{padding:0 16px}.nav-links{display:none}
+    .install-section{padding:24px}
+    footer{flex-direction:column;text-align:center}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <span>DaVinci</span><span>Edit Hub</span>
+    <small>v2.0</small>
+  </div>
+  <div class="nav-links">
+    <a href="#funciones">Funciones</a>
+    <a href="#contenido">Contenido</a>
+    <a href="#instalar">Instalar</a>
+    <a href="#descargar">Descargar</a>
+  </div>
+  <a href="#descargar" class="nav-btn">↓ Descargar gratis</a>
+</nav>
+
+<div class="hero">
+  <div>
+    <div class="hero-badge">🎬 Herramienta para editores de YouTube</div>
+    <h1>Tu hub de edición<br><span>DaVinci Resolve</span></h1>
+    <p>Efectos de sonido, tutoriales actualizados, atajos de teclado, técnicas pro y recursos — todo en una sola aplicación de escritorio gratuita.</p>
+    <div class="hero-btns">
+      <a href="#descargar" class="btn-primary">↓ Descargar gratis</a>
+      <a href="#funciones" class="btn-secondary">Ver funciones</a>
+    </div>
+  </div>
+</div>
+
+<div class="mockup-wrap">
+  <div class="mockup">
+    <div class="mockup-bar">
+      <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+      <div class="mockup-title">DaVinci Edit Hub v2.0</div>
+    </div>
+    <div class="mockup-body">
+      <div class="mockup-side">
+        <div class="mock-label">CATEGORIAS</div>
+        <div class="mock-item active">Todas <span>63</span></div>
+        <div class="mock-item">Meme <span>13</span></div>
+        <div class="mock-item">Internet <span>10</span></div>
+        <div class="mock-item">Transicion <span>9</span></div>
+        <div class="mock-item">Edicion <span>8</span></div>
+        <div class="mock-item">Impacto <span>8</span></div>
+        <div class="mock-label" style="margin-top:8px">DESCARGAR EN</div>
+        <div class="mock-item">Pixabay</div>
+        <div class="mock-item">Zapsplat</div>
+        <div class="mock-item">Freesound</div>
+      </div>
+      <div class="mockup-main">
+        <div class="mock-search">🔍  Buscar efectos de sonido...</div>
+        <div class="mock-cards">
+          <div class="mock-card"><div class="mock-cat" style="color:#e09040">Meme</div><div class="mock-name">Vine Boom</div><div class="mock-desc">Golpe grave viral</div></div>
+          <div class="mock-card"><div class="mock-cat" style="color:#4d8fdb">Transicion</div><div class="mock-name">Whoosh</div><div class="mock-desc">Barrido de aire</div></div>
+          <div class="mock-card"><div class="mock-cat" style="color:#e07070">Impacto</div><div class="mock-name">Cinematic Boom</div><div class="mock-desc">Explosion epica</div></div>
+          <div class="mock-card"><div class="mock-cat" style="color:#4daa6e">Edicion</div><div class="mock-name">Bass Drop</div><div class="mock-desc">Caida de bajos</div></div>
+          <div class="mock-card"><div class="mock-cat" style="color:#d070a0">Internet</div><div class="mock-name">GTA Wasted</div><div class="mock-desc">Muerte clasica GTA</div></div>
+          <div class="mock-card"><div class="mock-cat" style="color:#8070c0">Musica</div><div class="mock-name">Sad Violin</div><div class="mock-desc">Melodia melancolica</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="funciones">
+  <div class="section-label">Funciones</div>
+  <h2 class="section-title">Todo lo que necesitas<br>para editar mejor</h2>
+  <p class="section-sub">7 secciones completas diseñadas específicamente para editores de DaVinci Resolve.</p>
+  <div class="features-grid">
+    <div class="feat">
+      <div class="feat-icon">🎧</div>
+      <h3>Galería de SFX</h3>
+      <p>63 efectos de sonido organizados por categoría. Acceso directo a Pixabay, Zapsplat, Freesound y Soundsnap con un clic.</p>
+      <span class="feat-tag">63 efectos</span>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🎬</div>
+      <h3>Tutoriales actualizados</h3>
+      <p>25+ tutoriales que buscan directamente en YouTube — siempre obtienes los vídeos más recientes y relevantes.</p>
+      <span class="feat-tag">Siempre actualizados</span>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">⚡</div>
+      <h3>Técnicas PRO</h3>
+      <p>Guías de edición rápida, cinematográfica, sincronización musical y diseño de sonido con consejos concretos.</p>
+      <span class="feat-tag">6 técnicas</span>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">💬</div>
+      <h3>Subtítulos automáticos</h3>
+      <p>Guía paso a paso para Studio y AutoSubs gratis. Subtítulos con IA en español sin errores.</p>
+      <span class="feat-tag">Studio + Gratis</span>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">⌨️</div>
+      <h3>Atajos de teclado</h3>
+      <p>23 atajos esenciales con tutorial en YouTube para cada uno. Aprende mientras trabajas.</p>
+      <span class="feat-tag">23 atajos</span>
+    </div>
+    <div class="feat">
+      <div class="feat-icon">🎵</div>
+      <h3>Música sin derechos</h3>
+      <p>Las 6 mejores plataformas de música para YouTube con precios, descripciones y acceso directo.</p>
+      <span class="feat-tag">6 plataformas</span>
+    </div>
+  </div>
+</section>
+
+<section id="contenido" style="padding-top:0">
+  <div class="section-label">Contenido</div>
+  <h2 class="section-title">Números que importan</h2>
+  <div class="content-grid">
+    <div class="content-card"><div class="num">63</div><h4>Efectos de sonido</h4><p>Desde memes virales hasta transiciones cinematográficas</p></div>
+    <div class="content-card"><div class="num">25+</div><h4>Tutoriales</h4><p>Cortes, transiciones, efectos, color, audio y más</p></div>
+    <div class="content-card"><div class="num">23</div><h4>Atajos</h4><p>Los más usados en DaVinci Resolve con vídeo explicativo</p></div>
+    <div class="content-card"><div class="num">4</div><h4>Plataformas SFX</h4><p>Pixabay, Zapsplat, Freesound y Soundsnap</p></div>
+    <div class="content-card"><div class="num">7</div><h4>Secciones</h4><p>SFX, Tutoriales, Técnicas, Subtítulos, Atajos, Música y Recursos</p></div>
+    <div class="content-card"><div class="num">0€</div><h4>Coste</h4><p>100% gratuito. Sin anuncios, sin suscripciones</p></div>
+  </div>
+</section>
+
+<section id="instalar" style="padding-top:0">
+  <div class="install-section">
+    <div class="section-label">Instalación</div>
+    <h2 class="section-title" style="font-size:28px">Listo en 3 pasos</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-text">
+          <h4>Instala Python 3.12</h4>
+          <p>Descarga desde <code>python.org</code> y marca "Add to PATH"</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-text">
+          <h4>Instala dependencias</h4>
+          <p>En terminal: <code>pip install customtkinter</code></p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-text">
+          <h4>Ejecuta</h4>
+          <p><code>python sfx.py</code> o doble clic en el .exe</p>
+        </div>
+      </div>
+    </div>
+    <div class="req" style="margin-top:32px">
+      <div class="req-item">Windows 10 / 11</div>
+      <div class="req-item">Python 3.12</div>
+      <div class="req-item">customtkinter</div>
+      <div class="req-item">Gratis y open source</div>
+    </div>
+  </div>
+</section>
+
+<div class="cta" id="descargar">
+  <h2>Descarga DaVinci<br>Edit Hub gratis</h2>
+  <p>La herramienta que todo editor de YouTube necesita</p>
+  <div class="download-box">
+    <a href="https://github.com/TU_USUARIO/davinci-edit-hub/releases/latest/download/DaVinciEditHub.exe" class="download-btn">
+      ↓ Descargar DaVinci Edit Hub
+    </a>
+    <div class="download-note">Windows 10/11 · Gratis · Sin instalador</div>
+  </div>
+  <div class="req" style="margin-top:32px">
+    <div class="req-item">Sin publicidad</div>
+    <div class="req-item">Sin cuenta necesaria</div>
+    <div class="req-item">Actualizado regularmente</div>
+    <div class="req-item">Open source</div>
+  </div>
+</div>
+
+<footer>
+  <div>DaVinci <span>Edit Hub</span> v2.0 — Hecho para editores de YouTube</div>
+  <div>Desarrollado con Python · customtkinter · <span>Gratis</span></div>
+</footer>
+
+</body>
+</html>
